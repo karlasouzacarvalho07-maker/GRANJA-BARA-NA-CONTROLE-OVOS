@@ -1,0 +1,98 @@
+!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Granja Pro</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; border-bottom: 2px solid #27ae60; }
+        input, select { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { background: #27ae60; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 4px; }
+        button:hover { background: #219150; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+    <h1>🥚 Gestão de Produção Avícola</h1>
+
+    <div class="card no-print">
+        <h2>Lançar Produção Diária</h2>
+        <div class="grid">
+            <select id="galpao">
+                <option value="1">Galpão 1</option>
+                <option value="2">Galpão 2</option>
+                <option value="3">Galpão 3</option>
+                <option value="4">Galpão 4</option>
+                <option value="5">Galpão 5</option>
+            </select>
+            <input type="number" id="qtdOvos" placeholder="Qtd de Ovos">
+        </div>
+        <button onclick="salvarProducao()">Salvar Produção</button>
+    </div>
+
+    <div class="card no-print">
+        <h2>Entrada de Ração & Despesas</h2>
+        <input type="number" id="precoSaca" placeholder="Preço da Saca (R$)">
+        <input type="number" id="qtdSacas" placeholder="Quantidade de Sacas">
+        <button onclick="salvarDespesa()" style="background:#e67e22">Registrar Despesa</button>
+    </div>
+
+    <div class="card no-print">
+        <h2>Novo Pedido / Cliente</h2>
+        <input type="text" id="cliente" placeholder="Nome do Cliente">
+        <input type="text" id="telefone" placeholder="Telefone (Ex: 5511999999999)">
+        <select id="tipoBandeja">
+            <option value="15">Bandeja 15 unidades</option>
+            <option value="30">Bandeja 30 unidades</option>
+        </select>
+        <button onclick="enviarWhatsApp()">Gerar Pedido & Avisar WhatsApp</button>
+    </div>
+
+    <div class="card" id="relatorio">
+        <h2>Relatório Semanal / Balanço</h2>
+        <div id="dadosRelatorio">Nenhum dado inserido hoje.</div>
+        <br>
+        <button onclick="window.print()" class="no-print">🖨️ Compartilhar/Imprimir Relatório</button>
+    </div>
+
+    <script>
+        // Banco de dados simulado (LocalStorage para persistência)
+        let producao = JSON.parse(localStorage.getItem('producao')) || [];
+
+        function salvarProducao() {
+            const item = {
+                galpao: document.getElementById('galpao').value,
+                qtd: document.getElementById('qtdOvos').value,
+                data: new Date().toLocaleDateString()
+            };
+            producao.push(item);
+            localStorage.setItem('producao', JSON.stringify(producao));
+            atualizarRelatorio();
+            alert("Produção salva!");
+        }
+
+        function enviarWhatsApp() {
+            const cliente = document.getElementById('cliente').value;
+            const tel = document.getElementById('telefone').value;
+            const tipo = document.getElementById('tipoBandeja').value;
+            const msg = `Olá ${cliente}, confirmamos seu pedido de bandeja com ${tipo} ovos para entrega hoje!`;
+            
+            window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(msg)}`);
+        }
+
+        function atualizarRelatorio() {
+            let html = "<ul>";
+            producao.forEach(p => {
+                html += `<li>Data: ${p.data} - Galpão ${p.galpao}: ${p.qtd} ovos</li>`;
+            });
+            html += "</ul>";
+            document.getElementById('dadosRelatorio').innerHTML = html;
+        }
+
+        window.onload = atualizarRelatorio;
+    </script>
+</body>
+</html>
